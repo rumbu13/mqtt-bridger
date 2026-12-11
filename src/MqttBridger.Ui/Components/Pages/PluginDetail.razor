@@ -1,0 +1,103 @@
+@page "/plugins/{Id}"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inherits PollingComponentBase
+
+<PageTitle>@Id · MQTT Bridger</PageTitle>
+
+<p><a href="">← Plugins</a></p>
+<h1>@Id</h1>
+
+<ErrorBanner Message="@Error" />
+
+@if (Loaded && _plugin is null)
+{
+    <p>This plugin doesn't exist (any more).</p>
+}
+else if (_plugin is not null)
+{
+    <section class="card summary">
+        <div><span class="muted">Status</span> <StatusBadge Text="@_plugin.Status" /></div>
+        <div><span class="muted">Restarts</span> @_plugin.RestartCount</div>
+        <div><span class="muted">Started</span> @(_plugin.StartedAt?.ToLocalTime().ToString("g") ?? "–")</div>
+        <div class="grow"><span class="muted">Folder</span> <code>@_plugin.Directory</code></div>
+        <PluginActions Plugin="_plugin" Run="RunAsync" />
+    </section>
+
+    @if (!string.IsNullOrEmpty(_plugin.LastError))
+    {
+        <div class="banner error"><span>@_plugin.LastError</span></div>
+    }
+
+    <section class="card">
+        <h2>config.json</h2>
+        <p class="muted">Saving writes the file; the plugin reloads with the new settings.</p>
+        <textarea class="config" @bind="_config" @bind:event="oninput" spellcheck="false"></textarea>
+        <div class="row">
+            <button class="primary" disabled="@(!ConfigDirty)" @onclick="SaveConfigAsync">Save and reload</button>
+            <button disabled="@(!ConfigDirty)" @onclick="RevertConfigAsync">Revert</button>
+            @if (_savedMessage is not null)
+            {
+                <span class="muted">@_savedMessage</span>
+            }
+        </div>
+    </section>
+
+    <h2>Devices</h2>
+    @if (_devices.Count == 0)
+    {
+        <p class="muted">This plugin has no devices.</p>
+    }
+
+    @foreach (var device in _devices)
+    {
+        <DeviceCard Device="device" OnError="message => Error = message" OnChanged="RefreshAsync" />
+    }
+}
+
+@code {
+    private PluginDto? _plugin;
+    private IReadOnlyList<DeviceDto> _devices = [];
+    private string _config = string.Empty;
+    private string _savedConfig = string.Empty;
+    private string? _savedMessage;
+
+    [Parameter]
+    public string Id { get; set; } = string.Empty;
+
+    private bool ConfigDirty => _config != _savedConfig;
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        _plugin = await Api.GetPluginAsync(Id, cancellationToken);
+        if (_plugin is null)
+        {
+            return;
+        }
+
+        _devices = await Api.GetDevicesAsync(Id, cancellationToken);
+
+        // Don't overwrite what the user is typing.
+        var config = await Api.GetConfigAsync(Id, cancellationToken);
+        if (!ConfigDirty)
+        {
+            _config = config;
+        }
+
+        _savedConfig = config;
+    }
+
+    private Task SaveConfigAsync() => RunAsync(async () =>
+    {
+        _savedMessage = null;
+        await Api.SaveConfigAsync(Id, _config);
+        _savedConfig = _config;
+        _savedMessage = $"Saved at {DateTime.Now:T}";
+    });
+
+    private async Task RevertConfigAsync()
+    {
+        _config = await Api.GetConfigAsync(Id);
+        _savedConfig = _config;
+    }
+}

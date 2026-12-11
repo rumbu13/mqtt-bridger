@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "Host + UI",
+    "Projects": [
+      {
+        "Path": "src\\MqttBridger.Host\\MqttBridger.Host.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\MqttBridger.Ui\\MqttBridger.Ui.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

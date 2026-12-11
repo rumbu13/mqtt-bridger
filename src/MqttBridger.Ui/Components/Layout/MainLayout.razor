@@ -1,0 +1,26 @@
+@inherits LayoutComponentBase
+
+<header class="topbar">
+    <a class="brand" href="">MQTT Bridger</a>
+    <nav>
+        <NavLink href="" Match="NavLinkMatch.All">Plugins</NavLink>
+        <NavLink href="devices">Devices</NavLink>
+    </nav>
+    <AuthorizeView>
+        <Authorized>
+            <form method="post" action="logout" class="logout">
+                <AntiforgeryToken />
+                <span class="muted">@context.User.Identity?.Name</span>
+                <button type="submit" class="link">Log out</button>
+            </form>
+        </Authorized>
+    </AuthorizeView>
+</header>
+
+<main>
+    @Body
+</main>
+
+<div id="blazor-error-ui">
+    Something went wrong. <a href="" class="reload">Reload</a>
+</div>

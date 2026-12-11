@@ -1,0 +1,12 @@
+@if (!string.IsNullOrEmpty(Message))
+{
+    <div class="banner error">
+        <span>@Message</span>
+        <button class="link" @onclick="() => Message = null">Dismiss</button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Message { get; set; }
+}

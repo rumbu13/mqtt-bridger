@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Emits .deps.json and copies dependencies, so the host can load the plugin in its own context. -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <PluginFolderName>demo</PluginFolderName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Contracts come from the host at runtime: never copy them into the plugin folder. -->
+    <ProjectReference Include="..\..\src\MqttBridger.Abstractions\MqttBridger.Abstractions.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="config.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

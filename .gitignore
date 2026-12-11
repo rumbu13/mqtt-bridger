@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+logs/
+.vs/
+*.user
+*.suo
+.idea/
+.vscode/
+TestResults/
