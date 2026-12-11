@@ -1,0 +1,14 @@
+<span class="badge @CssClass">@Text</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = string.Empty;
+
+    private string CssClass => Text.ToLowerInvariant() switch
+    {
+        "running" or "ready" or "connected" => "ok",
+        "starting" or "restarting" or "init" => "busy",
+        "failed" or "lost" or "disconnected" => "bad",
+        _ => "idle",
+    };
+}

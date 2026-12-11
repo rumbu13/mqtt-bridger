@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    Every plugin project under plugins/ deploys its build output to artifacts/plugins/<PluginFolderName>/,
+    which is the folder the host watches in Development. The host reloads the plugin on change.
+    config.json is copied only once, so your local edits survive rebuilds.
+  -->
+  <PropertyGroup>
+    <PluginFolderName Condition="'$(PluginFolderName)' == ''">$(AssemblyName)</PluginFolderName>
+    <PluginDeployDir>$(MSBuildThisFileDirectory)..\artifacts\plugins\$(PluginFolderName)\</PluginDeployDir>
+  </PropertyGroup>
+
+  <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_PluginFile Include="$(OutDir)**\*" Exclude="$(OutDir)config.json" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_PluginFile)"
+          DestinationFiles="@(_PluginFile->'$(PluginDeployDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+
+    <Copy SourceFiles="$(OutDir)config.json"
+          DestinationFolder="$(PluginDeployDir)"
+          Condition="Exists('$(OutDir)config.json') And !Exists('$(PluginDeployDir)config.json')" />
+
+    <Message Importance="high" Text="Plugin deployed to $(PluginDeployDir)" />
+  </Target>
+
+</Project>

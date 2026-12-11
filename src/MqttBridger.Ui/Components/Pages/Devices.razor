@@ -1,0 +1,27 @@
+@page "/devices"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inherits PollingComponentBase
+
+<PageTitle>Devices · MQTT Bridger</PageTitle>
+
+<h1>Devices</h1>
+
+<ErrorBanner Message="@Error" />
+
+@if (!Loaded)
+{
+    <p class="muted">Loading…</p>
+}
+
+@foreach (var device in _devices)
+{
+    <DeviceCard Device="device" ShowOwner="true" OnError="message => Error = message" OnChanged="RefreshAsync" />
+}
+
+@code {
+    private IReadOnlyList<DeviceDto> _devices = [];
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken) =>
+        _devices = await Api.GetDevicesAsync(cancellationToken: cancellationToken);
+}

@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+    <File Path="docs/architecture.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/MqttBridger.Abstractions/MqttBridger.Abstractions.csproj" />
+    <Project Path="src/MqttBridger.Host/MqttBridger.Host.csproj">
+      <!-- So F5 on the host also builds (and deploys) the demo plugin. -->
+      <BuildDependency Project="plugins/MqttBridger.Plugins.Demo/MqttBridger.Plugins.Demo.csproj" />
+    </Project>
+    <Project Path="src/MqttBridger.Ui/MqttBridger.Ui.csproj" />
+  </Folder>
+  <Folder Name="/plugins/">
+    <File Path="plugins/Directory.Build.targets" />
+    <Project Path="plugins/MqttBridger.Plugins.Demo/MqttBridger.Plugins.Demo.csproj" />
+  </Folder>
+</Solution>

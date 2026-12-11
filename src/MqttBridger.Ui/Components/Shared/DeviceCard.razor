@@ -1,0 +1,78 @@
+@inject BridgerApiClient Api
+
+<section class="card device">
+    <header>
+        <h3>@Device.Name</h3>
+        <code>@Device.Id</code>
+        <StatusBadge Text="@Device.State" />
+        @if (ShowOwner)
+        {
+            <span class="muted">@Device.Owner</span>
+        }
+    </header>
+
+    @if (Device.Detached)
+    {
+        <p class="muted">The plugin that owns this device is not running.</p>
+    }
+
+    @foreach (var node in Device.Nodes)
+    {
+        <h4>@node.Name <code>@node.Id</code></h4>
+        <table>
+            <tbody>
+                @foreach (var property in node.Properties)
+                {
+                    <tr>
+                        <td class="name" title="@property.Id">@property.Name</td>
+                        <td class="value">
+                            @if (property.Retained)
+                            {
+                                @(property.Value ?? "–")
+                                <span class="muted">@property.Unit</span>
+                            }
+                            else
+                            {
+                                <span class="muted">event</span>
+                            }
+                        </td>
+                        <td class="edit">
+                            @if (property.Settable)
+                            {
+                                <PropertyEditor Property="property" OnSet="value => SetAsync(node, property, value)" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public DeviceDto Device { get; set; } = default!;
+
+    [Parameter]
+    public bool ShowOwner { get; set; }
+
+    /// <summary>Raised with an error message when a set fails.</summary>
+    [Parameter]
+    public EventCallback<string> OnError { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private async Task SetAsync(NodeDto node, PropertyDto property, string value)
+    {
+        try
+        {
+            await Api.SetValueAsync(Device.Id, node.Id, property.Id, value);
+            await OnChanged.InvokeAsync();
+        }
+        catch (Exception ex) when (ex is BridgerApiException or HttpRequestException)
+        {
+            await OnError.InvokeAsync($"{property.Name}: {ex.Message}");
+        }
+    }
+}

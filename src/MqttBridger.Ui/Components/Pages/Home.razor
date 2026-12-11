@@ -1,0 +1,69 @@
+@page "/"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inherits PollingComponentBase
+
+<PageTitle>Plugins · MQTT Bridger</PageTitle>
+
+<h1>Plugins</h1>
+
+<ErrorBanner Message="@Error" />
+
+@if (_status is not null)
+{
+    <section class="card summary">
+        <div><span class="muted">Version</span> @_status.Version</div>
+        <div><span class="muted">MQTT</span> <StatusBadge Text='@(_status.MqttConnected ? "connected" : "disconnected")' /></div>
+        <div><span class="muted">Devices</span> @_status.DeviceCount</div>
+        <div class="grow"><span class="muted">Folder</span> <code>@_status.PluginsDirectory</code></div>
+        <button @onclick="() => RunAsync(Api.RescanAsync)">Rescan</button>
+    </section>
+}
+
+@if (!Loaded)
+{
+    <p class="muted">Loading…</p>
+}
+else if (_plugins.Count == 0)
+{
+    <p class="muted">No plugins. Copy a plugin folder into the plugins folder above.</p>
+}
+else
+{
+    <table class="card list">
+        <thead>
+            <tr>
+                <th>Plugin</th>
+                <th>Status</th>
+                <th>Devices</th>
+                <th>Restarts</th>
+                <th>Last error</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var plugin in _plugins)
+            {
+                <tr>
+                    <td><a href="plugins/@plugin.Id">@plugin.Id</a></td>
+                    <td><StatusBadge Text="@plugin.Status" /></td>
+                    <td>@plugin.DeviceCount</td>
+                    <td>@plugin.RestartCount</td>
+                    <td class="error-text">@plugin.LastError</td>
+                    <td class="actions"><PluginActions Plugin="plugin" Run="RunAsync" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private StatusDto? _status;
+    private IReadOnlyList<PluginDto> _plugins = [];
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        _status = await Api.GetStatusAsync(cancellationToken);
+        _plugins = await Api.GetPluginsAsync(cancellationToken);
+    }
+}

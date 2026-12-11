@@ -1,0 +1,21 @@
+@inject BridgerApiClient Api
+
+@if (Plugin.Status is "Stopped" or "Failed")
+{
+    <button class="small" @onclick="() => Run(() => Api.LoadAsync(Plugin.Id))">Load</button>
+}
+
+@if (Plugin.Status is not "Stopped")
+{
+    <button class="small" @onclick="() => Run(() => Api.ReloadAsync(Plugin.Id))">Reload</button>
+    <button class="small danger" @onclick="() => Run(() => Api.UnloadAsync(Plugin.Id))">Unload</button>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public PluginDto Plugin { get; set; } = default!;
+
+    /// <summary>Runs the action with the page's error handling and refresh.</summary>
+    [Parameter, EditorRequired]
+    public Func<Func<Task>, Task> Run { get; set; } = default!;
+}

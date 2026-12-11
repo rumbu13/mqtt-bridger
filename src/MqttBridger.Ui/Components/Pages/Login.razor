@@ -1,0 +1,90 @@
+@page "/login"
+@layout EmptyLayout
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using System.Security.Cryptography
+@using System.Text
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.Extensions.Options
+@inject IOptions<UiOptions> Options
+@inject NavigationManager Navigation
+
+<PageTitle>Log in · MQTT Bridger</PageTitle>
+
+<div class="card login">
+    <h1>MQTT Bridger</h1>
+
+    <EditForm Model="Input" method="post" FormName="login" OnValidSubmit="LogInAsync">
+        <DataAnnotationsValidator />
+
+        <label>
+            Username
+            <InputText @bind-Value="Input.Username" autocomplete="username" />
+        </label>
+
+        <label>
+            Password
+            <InputText @bind-Value="Input.Password" type="password" autocomplete="current-password" />
+        </label>
+
+        @if (_error is not null)
+        {
+            <p class="error">@_error</p>
+        }
+
+        <button type="submit" class="primary">Log in</button>
+    </EditForm>
+</div>
+
+@code {
+    private string? _error;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override void OnInitialized() => Input ??= new LoginInput();
+
+    private async Task LogInAsync()
+    {
+        var options = Options.Value;
+
+        if (string.IsNullOrEmpty(options.AdminPassword))
+        {
+            _error = "No admin password is configured (Ui:AdminPassword).";
+            return;
+        }
+
+        if (!FixedTimeEquals(Input.Username, options.AdminUsername) || !FixedTimeEquals(Input.Password, options.AdminPassword))
+        {
+            _error = "Wrong username or password.";
+            return;
+        }
+
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, options.AdminUsername)], CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+
+        Navigation.NavigateTo(IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
+    }
+
+    private static bool FixedTimeEquals(string? provided, string expected) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(provided ?? string.Empty), Encoding.UTF8.GetBytes(expected));
+
+    private static bool IsLocalUrl(string? url) =>
+        !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//") && !url.StartsWith("/\\");
+
+    private sealed class LoginInput
+    {
+        [Required]
+        public string Username { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+}

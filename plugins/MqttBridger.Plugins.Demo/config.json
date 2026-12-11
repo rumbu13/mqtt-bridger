@@ -1,0 +1,13 @@
+{
+  // How often the simulated devices update.
+  "UpdateIntervalSeconds": 5,
+
+  // Starting thermostat setpoint (5-30 °C).
+  "InitialSetpoint": 21.0,
+
+  // Adds and removes a motion sensor every minute, to show devices appearing at runtime.
+  "SimulateDiscovery": true,
+
+  // Chance (0-100) per update that the plugin "crashes", to show restart with backoff.
+  "FailureChancePercent": 0
+}

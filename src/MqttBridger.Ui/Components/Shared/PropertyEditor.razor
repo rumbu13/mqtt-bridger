@@ -1,0 +1,44 @@
+@switch (Property.Datatype)
+{
+    case "boolean":
+        <button class="small" @onclick='() => OnSet.InvokeAsync("true")'>On</button>
+        <button class="small" @onclick='() => OnSet.InvokeAsync("false")'>Off</button>
+        break;
+
+    case "enum":
+        @foreach (var option in Options)
+        {
+            <button class="small @(option == Property.Value ? "active" : null)" @onclick="() => OnSet.InvokeAsync(option)">@option</button>
+        }
+        break;
+
+    default:
+        <form class="inline" @onsubmit="SubmitAsync">
+            <input @bind="_value" placeholder="@Placeholder" />
+            <button type="submit" class="small">Set</button>
+        </form>
+        break;
+}
+
+@code {
+    private string? _value;
+
+    [Parameter, EditorRequired]
+    public PropertyDto Property { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<string> OnSet { get; set; }
+
+    private IEnumerable<string> Options => (Property.Format ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+    private string Placeholder => Property.Format ?? Property.Datatype;
+
+    private async Task SubmitAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(_value))
+        {
+            await OnSet.InvokeAsync(_value.Trim());
+            _value = null;
+        }
+    }
+}

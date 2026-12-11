@@ -1,0 +1,20 @@
+# Install:  sudo cp mqtt-bridger.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#           sudo systemctl enable --now mqtt-bridger
+# Logs:     journalctl -u mqtt-bridger -f   (plus logs/ under the install folder)
+[Unit]
+Description=MQTT Bridger
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=notify
+User=mqtt-bridger
+WorkingDirectory=/opt/mqtt-bridger
+ExecStart=/opt/mqtt-bridger/MqttBridger.Host
+Restart=on-failure
+RestartSec=5
+Environment=DOTNET_ENVIRONMENT=Production
+Environment=ASPNETCORE_ENVIRONMENT=Production
+
+[Install]
+WantedBy=multi-user.target
